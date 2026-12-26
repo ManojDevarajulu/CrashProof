@@ -24,11 +24,14 @@ from crashproof.agent.llm import (
     LLMAgent,
     ModelCallError,
     ModelClient,
+    OpenAICompatClient,
+    cassette_name,
     cassette_paths,
     summarize_run,
 )
 from crashproof.config import ScenarioConfig, load_scenario_config
 from crashproof.models import Json
+from crashproof.runtime.workflow import WorkflowError
 from crashproof.sim.report import (
     FailuresFormatError,
     build_readme_report,
@@ -103,6 +106,11 @@ def _parser() -> argparse.ArgumentParser:
     rp.add_argument("--runtime", choices=get_args(RuntimeKind.__value__), required=True)
     rec = sub.add_parser("record", help="record LLM cassettes (human only, live)")
     rec.add_argument("--seeds", type=_record_seeds, required=True)
+    rec.add_argument("--provider", choices=("gemini", "openai"), default="gemini")
+    rec.add_argument("--base-url", default=None)
+    rec.add_argument("--model", default=None)
+    rec.add_argument("--out-dir", type=Path, default=_CASSETTES)
+    ev.add_argument("--cassettes", type=Path, default=_CASSETTES)
     sub.add_parser(
         "record-stripe", help="record Stripe test-mode responses (human only, live)"
     )
@@ -271,12 +279,15 @@ class RecordOutcome:
 
 
 def _write_record_summary(
-    directory: Path, outcome: RecordOutcome, budget: CallBudget
+    directory: Path,
+    outcome: RecordOutcome,
+    budget: CallBudget,
+    model_id: str = LLM_MODEL_ID,
 ) -> Path:
     """Only the model id, seed lists, fixed reason codes and counts. Nothing from
     the environment, the SDK or the network goes into this file."""
     body: Json = {
-        "model": LLM_MODEL_ID,
+        "model": model_id,
         "seeds_attempted": cast(list[Json], outcome.attempted),
         "seeds_saved": cast(list[Json], outcome.saved),
         "skipped": [{"seed": s, "reason": r} for s, r in outcome.skipped],
@@ -289,6 +300,14 @@ def _write_record_summary(
     return path
 
 
+def _has_foreign_cassettes(directory: Path, seeds: int, model_id: str) -> bool:
+    """Recording must never reuse or extend another model's answers."""
+    return any(
+        path.is_file() and Cassette.load(path).model != model_id
+        for path in (directory / cassette_name(s) for s in range(1, seeds + 1))
+    )
+
+
 def _record(
     seeds: int,
     config: ScenarioConfig,
@@ -296,6 +315,7 @@ def _record(
     client: ModelClient,
     budget: CallBudget,
     outcome: RecordOutcome | None = None,
+    model_id: str = LLM_MODEL_ID,
 ) -> int:
     """Record all three runtimes per seed; a seed is saved only when it completes."""
     kinds: list[RuntimeKind] = ["naive", "keyed", "hardened"]
@@ -303,7 +323,9 @@ def _record(
     outcome = RecordOutcome() if outcome is None else outcome
     for seed in range(1, seeds + 1):
         path = directory / f"seed-{seed:04d}.json"
-        cassette = Cassette.load(path) if path.is_file() else Cassette(seed)
+        cassette = (
+            Cassette.load(path) if path.is_file() else Cassette(seed, model=model_id)
+        )
         outcome.attempted.append(seed)
         try:
             for kind in kinds:
@@ -325,10 +347,15 @@ def _record(
             outcome.skipped.append((seed, "model_call_failed"))
             status = 1
             break
+        except WorkflowError as error:
+            print(f"skipped seed {seed}: the model skipped a step: {error}")
+            outcome.skipped.append((seed, "illegal_step"))
+            status = 1
+            continue
         outcome.saved.append(seed)
         print(cassette.save(directory))
     print(
-        f"model {LLM_MODEL_ID}: calls {budget.calls}, "
+        f"model {model_id}: calls {budget.calls}, "
         f"prompt tokens {budget.prompt_tokens}, output tokens {budget.output_tokens}"
     )
     return status
@@ -481,16 +508,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "record":
         budget = CallBudget()
         try:
-            client = GeminiClient(budget)
+            if args.provider == "openai":
+                oa_client = OpenAICompatClient(
+                    budget, base_url=args.base_url, model=args.model
+                )
+                client: ModelClient = oa_client
+                model_id = oa_client.model_id
+            else:
+                client = GeminiClient(budget)
+                model_id = LLM_MODEL_ID
         except ModelCallError as error:
             print(f"error: {error}")
             return 2
+        if _has_foreign_cassettes(args.out_dir, args.seeds, model_id):
+            print(
+                f"error: {args.out_dir} holds cassettes from another model;"
+                " pass a different --out-dir"
+            )
+            return 2
         outcome = RecordOutcome()
-        status = _record(args.seeds, config, _CASSETTES, client, budget, outcome)
-        _write_record_summary(_CASSETTES, outcome, budget)
+        status = _record(
+            args.seeds,
+            config,
+            args.out_dir,
+            client,
+            budget,
+            outcome,
+            model_id=model_id,
+        )
+        _write_record_summary(args.out_dir, outcome, budget, model_id=model_id)
         return status
     if args.command == "eval":
-        return _eval(args.seeds, args.runtimes, config)
+        return _eval(args.seeds, args.runtimes, config, cassettes=args.cassettes)
     if args.command == "site":
         return _site(config)
     return _replay(args.seed, args.runtime, config)

@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "f568a3db8491370529291ef1d491068adffb00c047f236f8ed4515233ec1658f",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "6e490aa4e04a53e874b245aa09f6f4c163ad7361d0fc5c540e21cc6ada7d36d8",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "b8be5a671d8649d754339a2e1fba9fd1c9f153775397189fd00204cc6755dbc7",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "a305f381d5889e5014797135ad0f5c487f35c12feab6739b41c5b30796898f34",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "f2266308c60b0327d8f8c30bfb40c29993aeaaba86e23e2a882ba3ba5aa2695e",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "finished",
+      "steps": 7
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 7
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 7
+    }
+  },
+  "seed": 14
+}

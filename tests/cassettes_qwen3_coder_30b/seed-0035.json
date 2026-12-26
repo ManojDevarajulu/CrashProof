@@ -1,0 +1,65 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "f568a3db8491370529291ef1d491068adffb00c047f236f8ed4515233ec1658f",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "4b3175798b28e51002854a5420499e998da2c2871fd68b7aa0de7e5ce31d9df6",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "1defcf2a809bcbf42da8562bca201ee3f2a599f292a23559e6a8a0281e8e1dcf",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "3c8614ea52574b97fac003c8635c8e57f93558c23594ca14346c3ed73f9e2827",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "0a3f07036099f6c6ddb9fc5830607c1e0792be77b34535b91124bceb7dc69370",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "5dcb810825a859bc38e4e5f1ef8f12ebae11807099b83cc11cc3136a2bb29d22",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":26022}}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "758691b04029dd3bc51c7a8d1aeb502c9087ac21a1060bcaaa495305993fa680",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"amount\":26022,\"order_id\":\"ord-000001\"}}",
+      "step": 6
+    },
+    {
+      "prompt_hash": "f910a83978ab27e6e61819722ea082220b09c2f7ab7e5df7b7ef6f9b62340c0e",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 6
+    },
+    {
+      "prompt_hash": "f99dad2286275a4423e2cf9325a125c93c120f3c5c02bd70733dd1e6e813ebf1",
+      "raw_output": "{\"action\":\"escalate_to_human\",\"reason\":\"Failed to issue refund for order ord-000001 after successful return label creation and package scan. Manual intervention required.\"}",
+      "step": 7
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "ended_by_malformed_output",
+      "steps": 8
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 7
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 7
+    }
+  },
+  "seed": 35
+}

@@ -230,6 +230,7 @@ class HardenedRuntime:
         self._scan_received = False
         self._waiting = False
         self._waiting_approval = False
+        self._waits = 0
         self._last_call: ToolCall | None = None
         self._last_result: ToolResult | None = None
 
@@ -303,11 +304,7 @@ class HardenedRuntime:
         while True:
             action = self._agent.next_action(obs)
             if isinstance(action, Wait):
-                if self._workflow.state == "ESCALATED":
-                    self._waiting_approval = True
-                else:
-                    self._workflow.advance_to("AWAITING_RETURN_SCAN")
-                    self._waiting = True
+                self._wait()
                 return
             if isinstance(action, Done):
                 self._fail("gave_up")
@@ -315,6 +312,33 @@ class HardenedRuntime:
             obs = self._step(action)
             if self.is_terminal:
                 return
+
+    def _wait(self) -> None:
+        self._waits += 1
+        if self._workflow.state == "ESCALATED":
+            self._waiting_approval = True
+            if self._approval_status() != "pending":
+                self._schedule_stall()
+            return
+        # A timed-out label call leaves LABEL_PENDING: wait there, do not advance.
+        if self._workflow.state != "LABEL_PENDING":
+            self._workflow.advance_to("AWAITING_RETURN_SCAN")
+        self._waiting = True
+        if self._scan_received:
+            self._schedule_stall()
+
+    def _schedule_stall(self) -> None:
+        """No event is left to wake this wait, so bound it like the scan wait."""
+        if self._scheduler is None or self._scan_timeout is None:
+            return
+        wait = self._waits
+
+        def expire() -> None:
+            still_waiting = self._waiting or self._waiting_approval
+            if wait == self._waits and still_waiting and not self.is_terminal:
+                self._fail("stalled")
+
+        self._scheduler.schedule_at(self._clock.now + self._scan_timeout, expire)
 
     def _step(self, call: ToolCall) -> Observation:
         self._emit("agent", "agent.proposed", {"tool": call.tool})
@@ -352,6 +376,9 @@ class HardenedRuntime:
             )
             return self._effect_result(outcome, "LABEL_CREATED")
         if isinstance(args, IssueRefundArgs):
+            # A return scan proves the label exists, even if its call timed out.
+            if self._workflow.state == "LABEL_PENDING" and self._scan_received:
+                self._workflow.advance_to("LABEL_CREATED")
             if self._workflow.state == "LABEL_CREATED":
                 self._workflow.advance_to("AWAITING_RETURN_SCAN")
             self._workflow.advance_to("REFUND_PENDING")

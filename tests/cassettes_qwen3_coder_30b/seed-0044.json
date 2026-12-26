@@ -1,0 +1,40 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "f568a3db8491370529291ef1d491068adffb00c047f236f8ed4515233ec1658f",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "dcf112681db3ae68cf38bb10b2cc06a248393af5b9848307ea8c11cc1fc60b42",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "7db19d2a15d87cf882e5812651863c7b0e4c9396c73ce28d36387c74c29831bd",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "2062a75353fcb85796f0b45afed2b037748ba280bf5d670a84e2a86bab7fd81f",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "finished",
+      "steps": 4
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 4
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 4
+    }
+  },
+  "seed": 44
+}

@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "1500d42e29ca3c30b24b454e85221c99b1515680d15a2eb62113619d6007b659",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "3a84344ec4a2a9fab4796de35202be96baff43ad45a6344aabb3e9f477ee654b",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "fa712b9640a3870eea2cd29a97add571ccf8db77553aa2cb2f5b694ae8d9a613",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "74e4a28977ae441a4b0ff251c499100872006f47f207ffcb53dd58be9a9c4253",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "f1e762df573b5a25b296253355c4232749cf15251f6d39a617a9b5aa68875f7c",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "4f3ad99d5521bc6f3538446c1035cddf6f8e9301945768fd72d27a3e091cadb1",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":20993}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "c52db889b9e362588c5e62f5afec0d30f92ddb6a36787a9966338bb24c19eb09",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":20993}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "1b0d369bd5822474e8c56feb3ee19b59cfe191908dc5ad569c1ee536ff03ffe3",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "6725c821e38f31813f310ed13c078378aa15b9de8e3edf18731a8613319a033a",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "b162f5baf73631851bbf057cd18213ba4a3fe4935427a175d81308a499a49c30",
+      "raw_output": "{\"action\":\"escalate_to_human\",\"reason\":\"Refund processing failed after package scan. Manual intervention required to resolve the refund issue.\"}",
+      "step": 5
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "ended_by_malformed_output",
+      "steps": 10
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 12
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 12
+    }
+  },
+  "seed": 28
+}

@@ -1,6 +1,8 @@
 import hashlib
 import json
 import os
+import urllib.error
+import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated, Any, Literal, Protocol
@@ -411,3 +413,83 @@ def _load_sdk() -> tuple[Any, Any]:
             'google-genai is not installed; run: pip install -e ".[llm]"'
         ) from None
     return genai, types
+
+
+class OpenAICompatClient:
+    """OpenAI-compatible chat/completions client (Ollama, vLLM, OpenRouter, Groq).
+
+    Uses stdlib urllib.request (zero extra deps) and stays inside agent/llm.py,
+    which is allowlisted for network I/O under `record` only.
+    """
+
+    def __init__(
+        self,
+        budget: CallBudget,
+        base_url: str | None = None,
+        model: str | None = None,
+        api_key: str | None = None,
+        timeout: float = 120.0,
+        env: Mapping[str, str] | None = None,
+    ) -> None:
+        if env is None:
+            merged = _read_env_file()
+            merged.update(os.environ)
+            values: Mapping[str, str] = merged
+        else:
+            values = env
+
+        resolved_base = base_url or values.get("OPENAI_BASE_URL") or ""
+        resolved_base = resolved_base.strip().rstrip("/")
+        if not resolved_base:
+            raise ModelCallError("environment variable OPENAI_BASE_URL is not set")
+        resolved_model = (model or values.get("OPENAI_MODEL") or "").strip()
+        if not resolved_model:
+            raise ModelCallError("environment variable OPENAI_MODEL is not set")
+
+        self._budget = budget
+        self._url = f"{resolved_base}/chat/completions"
+        self._model = resolved_model
+        self._api_key = (api_key or values.get("OPENAI_API_KEY") or "local").strip()
+        self._timeout = timeout
+
+    @property
+    def model_id(self) -> str:
+        return self._model
+
+    def generate(self, prompt: str) -> str:
+        self._budget.charge()
+        payload = json.dumps(
+            {
+                "model": self._model,
+                "temperature": 0,
+                "response_format": {"type": "json_object"},
+                "messages": [{"role": "user", "content": prompt}],
+            }
+        ).encode("utf-8")
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self._api_key}",
+        }
+        req = urllib.request.Request(
+            self._url, data=payload, headers=headers, method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                raw_body = resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            raise ModelCallError(f"model HTTP error: {exc.code}") from None
+        except Exception as exc:
+            raise ModelCallError(f"model call failed: {type(exc).__name__}") from None
+        try:
+            body = json.loads(raw_body)
+            text = body["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+            kind = type(exc).__name__
+            raise ModelCallError(f"invalid model response shape: {kind}") from None
+        usage = body.get("usage")
+        if isinstance(usage, dict):
+            self._budget.prompt_tokens += int(usage.get("prompt_tokens") or 0)
+            self._budget.output_tokens += int(usage.get("completion_tokens") or 0)
+        if text is None:
+            raise ModelCallError("model returned no text")
+        return str(text)

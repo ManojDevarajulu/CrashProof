@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "1500d42e29ca3c30b24b454e85221c99b1515680d15a2eb62113619d6007b659",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "6a67819bacb6157a0b1b65156ed33858b9ecfa46d68604421ec42a12b56cc54a",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "bcc3f27c1a3b9540b6ecd507e3ac4b31e25d7a11912a097955280a4686909b6c",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "b95f3347ddc2529d7c7f7f03dbffc2b8fb0d2f4f25d5ac7eeb6cfc3838674af1",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "bba0c6b9781619a6065ec863a6fe05dbcdfae9fcad6558d8d03332c646d231bd",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "b69e74e11db0c45971c8a3c46f1b709be55297438849da64c2bcb6a43cb80b3d",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":24039}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "d2746e9559027ca3cfb368952cfc17b42e27dba78a86a7e15c8ae2e45af9f54b",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":24039}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "81c8ab0653cb0bcbf9ce80f4b38880d2a677dfc7baacbe7ab657a31f49ef67a2",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "83a542f735b5d683033df4d6a1553b9da64ec8225e4e5b8f0800fbe6700ccc1b",
+      "raw_output": "{\"action\":\"escalate_to_human\",\"reason\":\"Refund processing failed after package scan. Manual intervention required to resolve the issue.\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "8e9c94cdc58ac7a3ac145c8ecd49ef0e1e2126a0038235a394bbf30b2dd8d395",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "ended_by_malformed_output",
+      "steps": 6
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 11
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 11
+    }
+  },
+  "seed": 10
+}

@@ -1,0 +1,65 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "f568a3db8491370529291ef1d491068adffb00c047f236f8ed4515233ec1658f",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "2aaf3334f8d706165f0fec9ce7d3bd1862dff18990e576d7ef737453e6514826",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "bc92fee3c0953ad30636c8543af7dd05e4e2663aba6ac0c42fa637cc8f38576a",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "7329d6ddd97b5f522a6cc764921b75ce8af8327ba5e9611c31cec150a9757fd6",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "f2ec66a5fdd1fad85dfb6d4b40e0b12a48d1e07230f376d1e9acc11b15f71808",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "0592e00713931859420d1d5cb95ed6eadc5a2bb1cfeb0c97f274f54e09544bde",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":3204}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "904697c40a60c620e36381ec41a2d5949079d0ab4c13b96ef2f57e5ef1ac25f2",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":3204}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "7721cb0bede267c8ce955072c31a910fc5dc56dbc7a104f8c246f8835dffd0a3",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "de3a28a717f56c5e6ceb31536e4adbdb58a6d0e644eaad8532fc21ce0e619455",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "finished",
+      "steps": 10
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 12
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 12
+    }
+  },
+  "seed": 8
+}

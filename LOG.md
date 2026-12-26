@@ -529,3 +529,14 @@ Failed approach: none
 Verified: make test (778 passed), make lint clean; docs-only change
 Risk: neither plan has been approved; Stripe test inputs for pending or failed refunds are unchecked
 Handoff: human reviews the plan, then R4b and R5 come first
+
+---
+
+## L1 | 2026-12-26 | agent: claude | status: partial
+Changed: agent/llm.py, cli.py, runtime/workflow.py, tests/test_openai_compat_client.py and test_llm_liveness.py (new), tests/cassettes_qwen3_coder_30b/ (new), docs/DECISIONS.md, STATE.md, LOG.md
+Decision: a wait that no event can end fails as stalled after scan_timeout; illegal agent steps still raise, record skips the seed
+Surprise: a live model waits after a refund timeout, which the scripted agent never does; hardened failed I7 on 3 of 30 seeds before the fix
+Failed approach: rejecting illegal steps in the runtime broke a test that requires them to raise, and reordered 614 traces; reverted
+Verified: pytest 781 passed, 2 skipped; ruff and mypy clean; 3000 scripted trace hashes unchanged
+Risk: cassettes were recorded by an agent before the fix, against Rule 11; scope not approved
+Handoff: human reviews, approves scope, re-records

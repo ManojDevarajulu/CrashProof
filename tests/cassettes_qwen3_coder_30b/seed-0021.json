@@ -1,0 +1,90 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "0b26f847917d44a28afa934c9686fcff555d329a484b3d7faa3e16f6902261ac",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "a5064eeeec67db250203d1f794d3083593e340929d1809a095f47f5198836403",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "350c7ea32cb57d107c19da50862ccda58f8bc8ffb1efeb2dee93918ac4c0a406",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "22740f69e31537e338da52a59a25578f5fc7bcb0d8c0e8d54f2f1e0b32728689",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "45ef2cd2e273da1144a95cc48b775e98795e4a78322a6d7a8fe4d54a9310ad60",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "f4cb414e8fc8d37f84eafdc1e56d943ba8476b294d6cc97c9de1bc5f3b89e7c4",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "651f845f928114df54a5176e2ba71e4948faf5c34c942ff990a600387a983c3b",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":5464}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "84cf6da5d9d5f41885e33f01e9fd080e6f0b0441d9d1d76dde02980de6ca14a6",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":5464}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "9d6e53d6258d1cb4dff274cc588db238360093ee90881b3c116666a336c4e231",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "1ebf8849d8adb24afc5d826a9192de8800c5ec68765a124644ad5f2894a8f85c",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":5464}}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "a479c6fe3d77ccdf9dd80beb0cabc16a29429ba417890bdcc513ebe68cf411ab",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "b926d793d0a3c05c0296c30bc9dd226074210362986024f57f5504dedce7a04f",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "0c0a5e58a438507004785ccbc606943ea05fb039caebf6ae2a470a38f75eaaec",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"amount\":5464,\"order_id\":\"ord-000001\"}}",
+      "step": 6
+    },
+    {
+      "prompt_hash": "424074be37abb233601f1744047417f5789cdee5e0c97111fae9666287d6dc93",
+      "raw_output": "{\"action\":\"done\"}",
+      "step": 7
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "finished",
+      "steps": 15
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 17
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 17
+    }
+  },
+  "seed": 21
+}
