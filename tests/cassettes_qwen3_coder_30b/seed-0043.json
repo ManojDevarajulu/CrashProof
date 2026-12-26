@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "prompt_hash": "1500d42e29ca3c30b24b454e85221c99b1515680d15a2eb62113619d6007b659",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"get_order\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 0
+    },
+    {
+      "prompt_hash": "89701e27e966a7039bdc5553b1089110b7afa7d63fd07057308a48187e70fc7a",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"check_policy\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 1
+    },
+    {
+      "prompt_hash": "24a0229986b7b831a25db63472834115e4c13e1577c89ac6935071bb65f26970",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 2
+    },
+    {
+      "prompt_hash": "156b36175f50e149ffb75a6fbf4c2746617724cb40f5bfdeb8671598a1690c3c",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"create_return_label\",\"args\":{\"order_id\":\"ord-000001\"}}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "fbc28eba0cd557fb371ee26a6f89362e0e2497bf4673e7b3c4ff2b2ede53f128",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 3
+    },
+    {
+      "prompt_hash": "2f8de9a03552a215e908ce158c66e418295d946f8f22d7dbfeb4da585b811289",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":20447}}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "9e5fa408fddf2772232ae3a9cc0d9796901c638eaf73b7f86cdafb7c66fbf2f7",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 4
+    },
+    {
+      "prompt_hash": "1cf0f368e9c2197d62eab6ef6304c12af536dfc1bd888783fa1412f9cb9bf3bc",
+      "raw_output": "{\"action\":\"escalate_to_human\",\"reason\":\"Refund processing failed after package scan. Manual intervention required to resolve the refund issue.\"}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "6f32e6249a5d82f10efcc3085624fe7d0b2c06272f4e8d3694a88bc0f6cb09cb",
+      "raw_output": "{\"action\":\"tool\",\"tool\":\"issue_refund\",\"args\":{\"order_id\":\"ord-000001\",\"amount\":20447}}",
+      "step": 5
+    },
+    {
+      "prompt_hash": "f458e5851d40daa306c17a1c6cf6be9f9d81bd22fd86c4788a6e8ad8426cebd0",
+      "raw_output": "{\"action\":\"wait\"}",
+      "step": 6
+    }
+  ],
+  "model": "qwen3-coder:30b",
+  "runs": {
+    "hardened": {
+      "ended": "ended_by_malformed_output",
+      "steps": 9
+    },
+    "keyed": {
+      "ended": "finished",
+      "steps": 10
+    },
+    "naive": {
+      "ended": "finished",
+      "steps": 10
+    }
+  },
+  "seed": 43
+}

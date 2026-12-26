@@ -4,9 +4,9 @@
 
 **[Live results and trace viewer](https://manojdevarajulu.github.io/CrashProof/)**: click any failing count to open its trace.
 
-Under injected faults, a naive returns agent breaks a safety invariant on 747 of 1,000 simulated seeds. Adding idempotency keys brings that to 631. The hardened runtime: 0. Every failure replays exactly from its seed.
+Under injected faults, a naive returns agent breaks a safety invariant on 747 of 1,000 simulated seeds. Adding idempotency keys brings that to 631. The hardened runtime: 0. Every failure replays exactly from its seed. On a separate **50-seed recorded evaluation of `qwen3-coder:30b`** (390 calls), violating seeds dropped from **39/50** (naive) and **32/50** (keyed) to **0/50** (hardened).
 
-Crashproof is a deterministic simulation harness that tests whether the runtime around an agent keeps money-moving actions (return labels, refunds) safe when the systems around it fail. The headline results use a scripted agent; a separate 3-seed smoke test used a recorded language model (see below). Everything is a simulation; see Limitations.
+Crashproof is a deterministic simulation harness and reference implementation for keeping money-moving agent actions (return labels, refunds) safe when the systems around them fail. It is designed to demonstrate and test durable execution, reconciliation, and policy-gate invariants—not to replace production workflow engines such as Temporal, DBOS, or Restate. Everything is a simulation; see Limitations.
 
 ### One failure, end to end (seed 1)
 
@@ -74,7 +74,21 @@ Model: gemini-2.5-flash-lite. Separate from the ScriptedAgent results above.
 One recorded run of one model on a small seed set; not a statistical estimate.
 <!-- RESULTS:END -->
 
-**LLM run, read this with the table above.** It is a 3-seed smoke test (23 model calls), not a result: two of three seeds is an anecdote. The model is gemini-2.5-flash-lite. The prompt is identical across runtimes and was frozen before recording.
+**Gemini smoke test note (above):** The 3-seed `gemini-2.5-flash-lite` block (23 calls) is kept in `tests/cassettes/` as an early smoke test.
+
+### Recorded 50-seed evaluation: `qwen3-coder:30b`
+
+Recorded via `OpenAICompatClient` (`tests/cassettes_qwen3_coder_30b/`, `390` calls, `167,929` prompt tokens, `7,637` output tokens, post-L1 `workflow.py` liveness fixes) with `eval --seeds 50 --runtimes naive,keyed,hardened --cassettes tests/cassettes_qwen3_coder_30b`:
+
+| Runtime | Seeds | Duplicates (I1, I5) | Money (I2) | Policy (I3, I4) | Audit (I6, I8) | Liveness (I7) | Replay (I9) | Violating seeds |
+| --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: |
+| hardened | 50 | 0 + 0 | 0 | 0 + 0 | 0 + 0 | 0 | 0 | **0 / 50 (0%)** |
+| keyed | 50 | 0 + 5 | 0 | 6 + 12 | n/a | 14 | 0 | **32 / 50 (64%)** |
+| naive | 50 | 9 + 18 | 9 | 6 + 12 | n/a | 14 | 0 | **39 / 50 (78%)** |
+
+- **Fault/duplicate invariants alone (I1, I5, I2):** `naive` violated I1 (9), I2 (9), and I5 (18); `keyed` eliminated duplicate refunds (I1/I2 = 0) but still violated I5 (5) on Carrier B; `hardened` had 0 across all three.
+- **Malformed-output observation:** `10` seeds on `hardened` ended with `ended_by_malformed_output` (0 on `naive`/`keyed`). Inspecting `seed-0010`, `seed-0026`, and `seed-0027` showed `qwen3-coder:30b` attempted to escalate safely without the `"tool"` wrapper (`{"action":"escalate_to_human","reason":...}`). Even so, `hardened` failed closed with 0 safety violations.
+- **Reproduce offline (no model calls):** `python -m crashproof.cli eval --seeds 50 --runtimes naive,keyed,hardened --cassettes tests/cassettes_qwen3_coder_30b`
 
 ## What this shows
 
@@ -136,7 +150,7 @@ To inspect a replay, open viewer/index.html in a browser and choose the file res
 - Runtime and concurrency: Python 3.12, stdlib sqlite3 (in-memory ledger), single-threaded discrete-event scheduler.
 - Core and config: pydantic v2, PyYAML.
 - Quality and invariants: pytest, ruff, mypy.
-- LLM evaluation: google-genai (used only for offline cassette recording; evals and tests are 100% offline).
+- LLM evaluation: `google-genai` (Gemini cassettes) and stdlib `OpenAICompatClient` (`urllib.request`, Ollama/vLLM/OpenAI-compatible endpoints) used only for offline cassette recording; evals and tests are 100% offline.
 
 ## How it was built
 
@@ -149,7 +163,8 @@ To inspect a replay, open viewer/index.html in a browser and choose the file res
 ## Limitations
 
 - This is a simulation only. The carriers are fictional and their failure modes encode the author's assumptions. The results say nothing about real carriers or payment systems.
-- The 1,000-seed results use a deterministic scripted agent and measure no model. The 3-seed LLM run is a smoke test of one model.
+- The 1,000-seed results use a deterministic scripted agent and measure no model. The 50-seed `qwen3-coder:30b` evaluation measures one open-weight model on one simulated return store; the 3-seed `gemini-2.5-flash-lite` run is a smoke test.
+- Crashproof is a reference implementation and simulation harness, not a drop-in production replacement for Temporal, DBOS, or Restate.
 - Faults F4, F6, F7 and F8 (out-of-order delivery, rate limits, provider error schemas, long delays) were specified but not implemented. A refund provider without idempotency keys was not modelled.
 - Fault probabilities and the scenario mix were fixed before the final evaluation and are arbitrary. The 1,000 seeds are one sample with no confidence interval.
 - Naive and keyed lack a policy engine and scan timeout by design, so their I3, I4 and I7 failures follow from that. Their I7 is a self-report, because they have no ledger.
